@@ -1,0 +1,178 @@
+================================================================================
+  PRODUCTION SECURITY & QA TEST REPORT — Facebook Auth (Laravel)
+  Generated : 2026-06-26 12:51:23
+  Target    : http://localhost:8000
+  Total bugs: 21
+================================================================================
+
+[BUG #1]
+  Severity     : CRITICAL
+  Problem Name : CSRF missing on forgot-password form
+  File         : resources/views/forget-password.blade.php
+  Description  : POST /forget-password/verify will 419.
+  Suggestion   : Add @csrf inside the forgot-password <form>.
+  Screenshot   : N/A
+
+[BUG #2]
+  Severity     : CRITICAL
+  Problem Name : CSRF missing on change-password form
+  File         : app/Http/Controllers/UsersController.php
+  Description  : POST /change-password will 419.
+  Suggestion   : Add @csrf inside the change-password <form>.
+  Screenshot   : N/A
+
+[BUG #3]
+  Severity     : HIGH
+  Problem Name : Crash in test_09_login_wrong_credentials
+  File         : test_runner
+  Description  : Locator.count: Unexpected token "=" while parsing css selector ".text-red-500,.text-red-600,.alert-danger,text=invalid,text=incorrect,text=wrong,text=credentials". Did you mean to CSS.escape it?
+  Suggestion   : Fix the underlying issue so the test can complete.
+  Screenshot   : N/A
+
+[BUG #4]
+  Severity     : HIGH
+  Problem Name : Crash in test_12_forgot_password_link
+  File         : test_runner
+  Description  : Locator.count: Unexpected token "=" while parsing css selector "a[href*='forget-password'],a[href*='forgot'],text=Forgot password,text=Forgot Password". Did you mean to CSS.escape it?
+  Suggestion   : Fix the underlying issue so the test can complete.
+  Screenshot   : N/A
+
+[BUG #5]
+  Severity     : HIGH
+  Problem Name : Crash in test_14_signup_fields
+  File         : test_runner
+  Description  : 'async_generator' object is not iterable
+  Suggestion   : Fix the underlying issue so the test can complete.
+  Screenshot   : N/A
+
+[BUG #6]
+  Severity     : HIGH
+  Problem Name : Crash in test_20_dashboard_elements
+  File         : test_runner
+  Description  : 'async_generator' object is not iterable
+  Suggestion   : Fix the underlying issue so the test can complete.
+  Screenshot   : N/A
+
+[BUG #7]
+  Severity     : HIGH
+  Problem Name : Forgot password page not loading
+  File         : app/Http/Controllers/UsersController.php
+  Description  : GET /forget-password returned 500
+  Suggestion   : Ensure showforgetpage() returns a valid view.
+  Screenshot   : N/A
+
+[BUG #8]
+  Severity     : HIGH
+  Problem Name : OTP page not loading
+  File         : resources/views/verifyotp.blade.php
+  Description  : GET /verifyotp returned 500
+  Suggestion   : Ensure verifyotp() in controller returns a valid view.
+  Screenshot   : N/A
+
+[BUG #9]
+  Severity     : HIGH
+  Problem Name : Change password page not loading
+  File         : app/Http/Controllers/UsersController.php
+  Description  : GET /change-password returned 500
+  Suggestion   : Ensure showchangepasswordform() returns a valid view.
+  Screenshot   : N/A
+
+[BUG #10]
+  Severity     : HIGH
+  Problem Name : No logout button on dashboard
+  File         : resources/views/dashboard.blade.php
+  Description  : No logout link found on /dashboard.
+  Suggestion   : Add <a href="{{ route('logout') }}">Logout</a> to navbar.
+  Screenshot   : screenshots/28_no_logout.png
+
+[BUG #11]
+  Severity     : HIGH
+  Problem Name : Open redirect vulnerability on /
+  File         : app/Http/Controllers/UsersController.php
+  Description  : ?redirect=https://evil.com caused navigation to external site.
+  Suggestion   : Validate redirect URLs — only allow relative paths within your domain.
+  Screenshot   : N/A
+
+[BUG #12]
+  Severity     : HIGH
+  Problem Name : Clickjacking vulnerability — missing X-Frame-Options
+  File         : app/Http/Middleware/
+  Description  : Login page can be embedded in an iframe — clickjacking risk.
+  Suggestion   : Add middleware to set X-Frame-Options: DENY or SAMEORIGIN. In Laravel: use SecurityHeaders middleware or add to .htaccess: Header always set X-Frame-Options SAMEORIGIN
+  Screenshot   : N/A
+
+[BUG #13]
+  Severity     : HIGH
+  Problem Name : No brute-force / rate-limit protection on login
+  File         : app/Http/Controllers/UsersController.php
+  Description  : 10 rapid wrong login attempts not blocked or throttled.
+  Suggestion   : Use Laravel's built-in throttle: Route::post('/signin',...)->middleware('throttle:5,1'). Or implement account lockout after N failures.
+  Screenshot   : N/A
+
+[BUG #14]
+  Severity     : HIGH
+  Problem Name : Crash in test_47_load_concurrent_logins
+  File         : test_runner
+  Description  : No module named 'aiohttp'
+  Suggestion   : Fix the underlying issue so the test can complete.
+  Screenshot   : N/A
+
+[BUG #15]
+  Severity     : HIGH
+  Problem Name : Crash in test_49_load_signup_stress
+  File         : test_runner
+  Description  : No module named 'aiohttp'
+  Suggestion   : Fix the underlying issue so the test can complete.
+  Screenshot   : N/A
+
+[BUG #16]
+  Severity     : MEDIUM
+  Problem Name : Missing security header: x-frame-options
+  File         : app/Http/Middleware/
+  Description  : HTTP response missing 'x-frame-options' header.
+  Suggestion   : Add 'X-Frame-Options: SAMEORIGIN' to prevent clickjacking.
+  Screenshot   : N/A
+
+[BUG #17]
+  Severity     : MEDIUM
+  Problem Name : Missing security header: x-content-type-options
+  File         : app/Http/Middleware/
+  Description  : HTTP response missing 'x-content-type-options' header.
+  Suggestion   : Add 'X-Content-Type-Options: nosniff'.
+  Screenshot   : N/A
+
+[BUG #18]
+  Severity     : MEDIUM
+  Problem Name : Missing security header: content-security-policy
+  File         : app/Http/Middleware/
+  Description  : HTTP response missing 'content-security-policy' header.
+  Suggestion   : Add CSP header: "Content-Security-Policy: default-src 'self'"
+  Screenshot   : N/A
+
+[BUG #19]
+  Severity     : MEDIUM
+  Problem Name : Missing security header: referrer-policy
+  File         : app/Http/Middleware/
+  Description  : HTTP response missing 'referrer-policy' header.
+  Suggestion   : Add 'Referrer-Policy: strict-origin-when-cross-origin'.
+  Screenshot   : N/A
+
+[BUG #20]
+  Severity     : MEDIUM
+  Problem Name : Server technology disclosed in HTTP headers
+  File         : .htaccess / nginx.conf
+  Description  : Headers reveal stack: X-Powered-By: PHP/8.3.30
+  Suggestion   : Remove X-Powered-By: add 'ServerTokens Prod' to Apache or 'server_tokens off' to Nginx. In PHP: expose_php=Off in php.ini.
+  Screenshot   : N/A
+
+[BUG #21]
+  Severity     : LOW
+  Problem Name : 1 image(s) missing alt attribute
+  File         : resources/views/login.blade.php
+  Description  : 1/1 images have no alt text.
+  Suggestion   : Add descriptive alt='...' to all <img> tags.
+  Screenshot   : N/A
+
+================================================================================
+END OF REPORT
+================================================================================
