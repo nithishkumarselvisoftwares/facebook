@@ -17,6 +17,78 @@
 
     @include('layouts.navbar')
 
+
+    <div class="hidden">
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 w-full overflow-hidden">
+            <div class="flex items-center gap-3 p-4">
+                <img class="w-12 h-12 rounded-full object-cover border">
+                <div>
+                    <h2 class="font-bold text-lg text-gray-900"></h2>
+                    <p class="text-sm text-gray-500"></p>
+                </div>
+            </div>
+            <div class="px-4 pb-3">
+                <p class="text-gray-800 postCaption"></p>
+            </div>
+            <div class="w-full h-[500px] overflow-hidden bg-gray-200"><img class="w-full h-full object-cover"></div>
+            <div class="youtubeEmbed w-full aspect-video bg-black"><iframe class="w-full h-full"></iframe></div>
+            <div class="flex justify-between items-center px-4 py-3 text-gray-500 text-sm border-b">
+                <p><i class="fa-solid fa-thumbs-up text-blue-500"></i><span></span> Likes</p>
+                <p><span></span> Comments · <span></span> Shares</p>
+            </div>
+            <div class="grid grid-cols-3 text-gray-600 font-bold">
+                <button
+                    class="postLikeBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full text-blue-500 text-gray-600">
+                    <i class="fa-solid fa-thumbs-up"></i><i class="fa-regular fa-thumbs-up"></i><span></span>
+                </button>
+                <button class="openCommentsBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full"><i
+                        class="fa-regular fa-comment"></i></button>
+                <button class="shareBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full"><i
+                        class="fa-solid fa-share"></i></button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md border border-gray-200 w-full p-6 text-center text-gray-500"></div>
+
+        <div class="commentsWindow hidden bg-white h-full flex flex-col">
+            <div class="sticky top-0 bg-white z-40 border-b border-gray-300 p-4 flex items-center gap-3">
+                <button
+                    class="backToColumn3 w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center text-xl"><i
+                        class="fa-solid fa-arrow-left"></i></button>
+                <div>
+                    <h2 class="font-bold text-xl text-gray-900"></h2>
+                    <p class="text-sm text-gray-500"></p>
+                </div>
+            </div>
+            <div class="p-4 border-b bg-gray-50">
+                <textarea class="commentText w-full p-3 rounded-xl border outline-none resize-none"></textarea>
+                <p class="commentError text-red-500 text-sm font-bold mt-1 hidden"></p>
+                <div class="flex justify-end mt-2"><button
+                        class="bg-blue-500 text-white px-5 py-2 rounded-xl font-bold"></button></div>
+            </div>
+            <div class="p-4 space-y-4">
+                <div class="flex gap-3">
+                    <img class="w-10 h-10 rounded-full object-cover border">
+                    <div class="flex-1">
+                        <div class="bg-gray-100 rounded-2xl px-4 py-3">
+                            <div class="flex justify-between items-center gap-2">
+                                <h3 class="font-bold text-gray-900"></h3><span class="text-xs text-gray-500"></span>
+                            </div>
+                            <p class="text-gray-800 mt-1"></p>
+                        </div>
+                        <div class="flex items-center gap-4 mt-1 ml-3 text-sm text-gray-500">
+                            <button class="commentLikeBtn font-bold hover:underline text-blue-500 text-gray-500"><i
+                                    class="fa-solid fa-thumbs-up"></i><span></span></button>
+                            <span><span></span> Likes</span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center text-gray-500 mt-10"></div>
+            </div>
+        </div>
+    </div>
+
     @php
         $posts = $posts ?? collect();
         $people = $people ?? collect();
@@ -24,7 +96,8 @@
 
     <div class="flex flex-1 min-h-0 overflow-hidden">
 
-        <div class="w-[430px] shrink-0 bg-gray-200 overflow-y-auto no-scrollbar">
+        <div id="mobileCol1"
+            class="w-full lg:w-[300px] xl:w-[430px] shrink-0 bg-gray-200 overflow-y-auto no-scrollbar hidden lg:block pb-20 lg:pb-0">
 
             <div id="postcreate" class="sticky top-0 z-40 bg-gray-200 p-4">
 
@@ -73,143 +146,118 @@
 
         </div>
 
-        <div class="flex-[3] min-w-0 bg-white overflow-y-auto no-scrollbar">
+        <div id="mobileCol2"
+            class="flex-1 xl:flex-[3] min-w-0 bg-white overflow-y-auto no-scrollbar w-full pb-20 lg:pb-0">
 
-    <div id="postsList" class="p-4 w-full space-y-5">
+            <div id="postsList" class="p-4 w-full space-y-5">
 
-        @forelse ($posts as $post)
+                @forelse ($posts as $post)
 
-            <div id="postCard-{{ $post->id }}"
-                class="bg-white rounded-2xl shadow-md border border-gray-200 w-full overflow-hidden">
+                    <div id="postCard-{{ $post->id }}"
+    data-post-id="{{ $post->id }}"
+    class="postViewCard bg-white rounded-2xl shadow-md border border-gray-200 w-full overflow-hidden">
 
-                <div class="flex items-center gap-3 p-4">
+                        <div class="flex items-center gap-3 p-4">
 
-                    <img src="{{ asset('images/logo.png') }}" alt="Profile Image"
-                        class="w-12 h-12 rounded-full object-cover border">
+                            <img src="{{ asset('images/logo.png') }}" alt="Profile Image"
+                                class="w-12 h-12 rounded-full object-cover border">
 
-                    <div>
-                        <h2 class="font-bold text-lg text-gray-900">
-                            {{ $post->user->name ?? 'Unknown User' }}
-                        </h2>
+                            <div>
+                                <h2 class="font-bold text-lg text-gray-900">
+                                    {{ $post->user->name ?? 'Unknown User' }}
+                                </h2>
 
-                        <p class="text-sm text-gray-500">
-                            {{ $post->created_at ? $post->created_at->diffForHumans() : 'Just now' }}
-                        </p>
-                    </div>
+                                <p class="text-sm text-gray-500">
+                                    {{ $post->created_at ? $post->created_at->diffForHumans() : 'Just now' }}
+                                </p>
+                            </div>
 
-                </div>
-
-                @if ($post->captions)
-                    <div class="px-4 pb-3">
-                        <p class="text-gray-800">
-                            {{ $post->captions }}
-                        </p>
-                    </div>
-                @endif
-
-                @if ($post->images->count() > 0)
-                    @foreach ($post->images as $image)
-                        <div class="w-full h-[500px] overflow-hidden bg-gray-200">
-                            <img src="{{ asset('storage/' . $image->file_path) }}" alt="Post Image"
-                                class="w-full h-full object-cover">
                         </div>
-                    @endforeach
-                @endif
 
-                <div class="flex justify-between items-center px-4 py-3 text-gray-500 text-sm border-b">
+                        @if ($post->captions)
+                            <div class="px-4 pb-3">
+                                <p class="text-gray-800 postCaption">
+                                    {{ $post->captions }}
+                                </p>
+                            </div>
+                        @endif
 
-                    <p>
-                        <i class="fa-solid fa-thumbs-up text-blue-500"></i>
-                        <span id="postLikeCount-{{ $post->id }}">
-                            {{ $post->likes_count ?? 0 }}
-                        </span>
-                        Likes
-                    </p>
+                        @if ($post->images->count() > 0)
+                            @foreach ($post->images as $image)
+                                <div class="w-full h-[500px] overflow-hidden bg-gray-200">
+                                    <img src="{{ asset('storage/' . $image->file_path) }}" alt="Post Image"
+                                        class="w-full h-full object-cover">
+                                </div>
+                            @endforeach
+                        @endif
 
-                    <p>
-                        <span id="postCommentCount-{{ $post->id }}">
-                            {{ $post->comments_count ?? 0 }}
-                        </span>
-                        Comments ·
-                        <span id="shareCount-{{ $post->id }}">
-                            {{ $post->shares_count ?? 0 }}
-                        </span>
-                        Shares
-                    </p>
+                        <div class="flex justify-between items-center px-4 py-3 text-gray-500 text-sm border-b">
 
-                </div>
+                            <p>
+                                <i class="fa-solid fa-thumbs-up text-blue-500"></i>
+                                <span id="postLikeCount-{{ $post->id }}">
+                                    {{ $post->likes_count ?? 0 }}
+                                </span>
+                                Likes
+                            </p>
 
-                <div class="grid grid-cols-3 text-gray-600 font-bold">
+                            <p>
+                                <span id="postCommentCount-{{ $post->id }}">
+                                    {{ $post->comments_count ?? 0 }}
+                                </span>
+                                Comments ·
+                                <span id="shareCount-{{ $post->id }}">
+                                    {{ $post->shares_count ?? 0 }}
+                                </span>
+                                Shares
+                            </p>
 
-                    <button type="button"
-                        data-post-id="{{ $post->id }}"
-                        class="postLikeBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full {{ $post->liked_by_me ? 'text-blue-500' : 'text-gray-600' }}">
+                        </div>
 
-                        <i class="{{ $post->liked_by_me ? 'fa-solid' : 'fa-regular' }} fa-thumbs-up"></i>
+                        <div class="grid grid-cols-3 text-gray-600 font-bold">
 
-                        <span>
-                            {{ $post->liked_by_me ? 'Liked' : 'Like' }}
-                        </span>
-                    </button>
+                            <button type="button" data-post-id="{{ $post->id }}"
+                                class="postLikeBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full {{ $post->liked_by_me ? 'text-blue-500' : 'text-gray-600' }}">
 
-                    <button type="button"
-                        data-post-id="{{ $post->id }}"
-                        class="openCommentsBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full">
-                        <i class="fa-regular fa-comment"></i>
-                        Comment
-                    </button>
+                                <i class="{{ $post->liked_by_me ? 'fa-solid' : 'fa-regular' }} fa-thumbs-up"></i>
 
-                    <button type="button"
-                        data-post-id="{{ $post->id }}"
-                        class="shareBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full">
-                        <i class="fa-solid fa-share"></i>
-                        Share
-                    </button>
+                                <span>
+                                    {{ $post->liked_by_me ? 'Liked' : 'Like' }}
+                                </span>
+                            </button>
 
-                </div>
+                            <button type="button" data-post-id="{{ $post->id }}"
+                                class="openCommentsBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full">
+                                <i class="fa-regular fa-comment"></i>
+                                Comment
+                            </button>
 
-                <div id="shareBox-{{ $post->id }}" class="hidden p-4 border-t bg-gray-50">
+                            <button type="button" data-post-id="{{ $post->id }}"
+                                data-share-link="{{ url('/posts/' . $post->id) }}"
+                                class="shareBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full">
+                                <i class="fa-solid fa-share"></i>
+                                Share
+                            </button>
 
-                    <p class="text-sm text-gray-600 mb-2 font-bold">
-                        Share link
-                    </p>
-
-                    <div class="flex gap-2">
-
-                        <input type="text" id="shareInput-{{ $post->id }}"
-                            class="flex-1 border rounded-xl px-3 py-2 text-sm outline-none"
-                            readonly>
-
-                        <button type="button"
-                            class="copyShareBtn bg-blue-500 text-white px-4 py-2 rounded-xl font-bold"
-                            data-post-id="{{ $post->id }}">
-                            Copy
-                        </button>
+                        </div>
 
                     </div>
 
-                    <p id="shareMsg-{{ $post->id }}" class="text-green-600 text-sm font-bold mt-2 hidden">
-                        Link copied successfully
-                    </p>
+                @empty
 
-                </div>
+                    <div id="noPosts"
+                        class="bg-white rounded-2xl shadow-md border border-gray-200 w-full p-6 text-center text-gray-500">
+                        No posts yet.
+                    </div>
+
+                @endforelse
 
             </div>
 
-        @empty
+        </div>
 
-            <div id="noPosts"
-                class="bg-white rounded-2xl shadow-md border border-gray-200 w-full p-6 text-center text-gray-500">
-                No posts yet.
-            </div>
-
-        @endforelse
-
-    </div>
-
-</div>
-
-        <div class="w-[360px] shrink-0 bg-gray-200 overflow-y-auto no-scrollbar">
+        <div id="mobileCol3"
+            class="w-full lg:w-[280px] xl:w-[360px] shrink-0 bg-gray-200 overflow-y-auto no-scrollbar hidden lg:block pb-20 lg:pb-0">
 
             <div id="column3Default" class="p-4 flex justify-center">
 
@@ -233,8 +281,7 @@
 
                                 <div class="flex items-center gap-3">
 
-                                    <img src="{{ asset('images/logo.png') }}"
-                                        alt="Profile Image"
+                                    <img src="{{ asset('images/logo.png') }}" alt="Profile Image"
                                         class="w-14 h-14 rounded-full object-cover border border-gray-300">
 
                                     <div class="flex-1 min-w-0">
@@ -321,8 +368,7 @@
                                 <p class="commentError text-red-500 text-sm font-bold mt-1 hidden"></p>
 
                                 <div class="flex justify-end mt-2">
-                                    <button type="submit"
-                                        class="bg-blue-500 text-white px-5 py-2 rounded-xl font-bold">
+                                    <button type="submit" class="bg-blue-500 text-white px-5 py-2 rounded-xl font-bold">
                                         Comment
                                     </button>
                                 </div>
@@ -363,8 +409,7 @@
 
                                         <div class="flex items-center gap-4 mt-1 ml-3 text-sm text-gray-500">
 
-                                            <button type="button"
-                                                data-comment-id="{{ $comment->id }}"
+                                            <button type="button" data-comment-id="{{ $comment->id }}"
                                                 class="commentLikeBtn font-bold hover:underline {{ $comment->liked_by_me ? 'text-blue-500' : 'text-gray-500' }}">
 
                                                 <i class="fa-solid fa-thumbs-up"></i>
@@ -409,6 +454,38 @@
 
         </div>
 
+    </div>
+
+    <div id="mobileBottomNav"
+        class="lg:hidden fixed bottom-0 left-0 w-full h-16 bg-white border-t border-gray-200 flex items-center justify-around z-50 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
+
+        <button type="button"
+            class="mobileNavBtn flex flex-col items-center justify-center gap-1 text-blue-500 flex-1 h-full"
+            data-target="mobileCol2">
+            <i class="fa-solid fa-house text-xl"></i>
+            <span class="text-xs font-bold">Feed</span>
+        </button>
+
+        <button type="button"
+            class="mobileNavBtn flex flex-col items-center justify-center gap-1 text-gray-500 flex-1 h-full"
+            data-target="mobileCol1">
+            <i class="fa-solid fa-square-plus text-xl"></i>
+            <span class="text-xs font-bold">Create</span>
+        </button>
+
+        <button type="button"
+            class="mobileNavBtn flex flex-col items-center justify-center gap-1 text-gray-500 flex-1 h-full"
+            data-target="mobileCol3">
+            <i class="fa-solid fa-users text-xl"></i>
+            <span class="text-xs font-bold">People</span>
+        </button>
+
+    </div>
+
+    <div id="globalToast" style="display:none;"
+        class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[9999] bg-gray-900 text-white text-sm font-semibold px-5 py-3 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-circle-check text-green-400"></i>
+        <span id="globalToastText">Link copied to clipboard!</span>
     </div>
 
     <script>
@@ -467,6 +544,12 @@
 
                         $('#postsList').prepend(response.post_html);
                         $('#commentsWindowsArea').append(response.comments_window_html);
+
+                        $('#postsList img').off('load.reflow').one('load.reflow', function () {
+                            $(window).trigger('resize');
+                        });
+
+                        renderYoutubeEmbeds('#postsList');
 
                         $('#postid')[0].reset();
                         clearImagePreview();
@@ -609,7 +692,9 @@
             });
 
             $(document).on('click', '.shareBtn', function () {
-                let postId = $(this).data('post-id');
+                let button = $(this);
+                let postId = button.data('post-id');
+                let fallbackLink = button.data('share-link');
 
                 $.ajax({
                     url: '/posts/' + postId + '/share',
@@ -619,18 +704,15 @@
                     },
 
                     success: function (response) {
-                        $('#shareInput-' + postId).val(response.share_link);
-                        $('#shareBox-' + postId).removeClass('hidden');
+                        let linkToCopy = response.share_link || fallbackLink;
 
-                        if (navigator.clipboard) {
-                            navigator.clipboard.writeText(response.share_link);
+                        if (navigator.clipboard && linkToCopy) {
+                            navigator.clipboard.writeText(linkToCopy);
                         }
 
-                        $('#shareMsg-' + postId)
-                            .removeClass('hidden')
-                            .text(response.message);
-
                         $('#shareCount-' + postId).text(response.share_count);
+
+                        showToast(response.message || 'Link copied to clipboard!');
                     },
 
                     error: function (xhr) {
@@ -640,18 +722,117 @@
                 });
             });
 
-            $(document).on('click', '.copyShareBtn', function () {
-                let postId = $(this).data('post-id');
-                let shareLink = $('#shareInput-' + postId).val();
+            window.showToast = function (message) {
+                $('#globalToastText').text(message);
+                $('#globalToast')
+                    .stop(true, true)
+                    .css('opacity', 0)
+                    .css('display', 'flex')
+                    .animate({ opacity: 1 }, 200)
+                    .delay(1800)
+                    .animate({ opacity: 0 }, 400, function () {
+                        $(this).css('display', 'none');
+                    });
+            };
 
-                if (navigator.clipboard) {
-                    navigator.clipboard.writeText(shareLink);
-                }
+            const youtubeRegex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
 
-                $('#shareMsg-' + postId)
-                    .removeClass('hidden')
-                    .text('Link copied successfully');
+            window.renderYoutubeEmbeds = function (scope) {
+                $(scope).find('.postCaption').each(function () {
+                    let $caption = $(this);
+
+                    if ($caption.data('ytProcessed')) {
+                        return;
+                    }
+                    $caption.data('ytProcessed', true);
+
+                    let match = $caption.text().match(youtubeRegex);
+                    if (!match) {
+                        return;
+                    }
+
+                    let videoId = match[1];
+                    let $captionWrap = $caption.closest('.px-4.pb-3');
+                    if ($captionWrap.length === 0) {
+                        $captionWrap = $caption.parent();
+                    }
+
+                    if ($captionWrap.next('.youtubeEmbed').length > 0) {
+                        return;
+                    }
+
+                    let $embed = $(
+                        '<div class="youtubeEmbed w-full aspect-video bg-black">' +
+                        '<iframe class="w-full h-full" src="https://www.youtube.com/embed/' + videoId + '" ' +
+                        'title="YouTube video player" frameborder="0" ' +
+                        'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+                        'allowfullscreen></iframe>' +
+                        '</div>'
+                    );
+
+                    $captionWrap.after($embed);
+                });
+            };
+
+            renderYoutubeEmbeds('#postsList');
+        });
+    </script>
+
+    <script>
+        $(document).ready(function () {
+
+            const mobileCols = ['mobileCol1', 'mobileCol2', 'mobileCol3'];
+
+            function showMobileCol(targetId) {
+                mobileCols.forEach(function (id) {
+                    if (id === targetId) {
+                        $('#' + id).removeClass('hidden');
+                    } else {
+                        $('#' + id).addClass('hidden');
+                    }
+                });
+
+                $('.mobileNavBtn').removeClass('text-blue-500').addClass('text-gray-500');
+                $('.mobileNavBtn[data-target="' + targetId + '"]').removeClass('text-gray-500').addClass('text-blue-500');
+            }
+
+            $(document).on('click', '.mobileNavBtn', function () {
+                showMobileCol($(this).data('target'));
             });
+
+            $(document).on('click', '.openCommentsBtn', function () {
+                if (window.matchMedia('(max-width: 1023px)').matches) {
+                    showMobileCol('mobileCol3');
+                }
+            });
+
+            $(document).on('click', '.backToColumn3', function () {
+                if (window.matchMedia('(max-width: 1023px)').matches) {
+                    showMobileCol('mobileCol2');
+                }
+            });
+            $('.postViewCard').each(function () {
+                let postId = $(this).data('post-id');
+
+                console.log('Post view AJAX running for post:', postId);
+
+                $.ajax({
+                    url: "{{ route('post.view.store') }}",
+                    type: "POST",
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        post_id: postId
+                    },
+                    success: function (response) {
+                        console.log('View stored:', response);
+                    },
+                    error: function (xhr) {
+                        console.log('View store error:', xhr.status);
+                        console.log(xhr.responseText);
+                    }
+                });
+            });
+
         });
     </script>
 

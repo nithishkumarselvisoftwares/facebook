@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PostViewsController;
 use App\Http\Controllers\CommentsController;
 use App\Http\Controllers\PostLikesController;
 use App\Http\Controllers\PostSharesController;
@@ -59,7 +60,10 @@ Route::get('/posts/{post_id}', [PostController::class, 'showSinglePost'])
     ->middleware('auth')
     ->name('posts.show');
 
-    
+
+Route::post('/post-view/store', [PostViewsController::class, 'store'])
+    ->middleware('auth')
+    ->name('post.view.store');
 // Route::get('/profile/{user}', [ProfileController::class, 'show'])
 //     ->middleware('auth')
 //     ->name('profile.show');

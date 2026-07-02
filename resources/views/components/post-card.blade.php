@@ -1,7 +1,8 @@
 <div id="postCard-{{ $post->id }}"
-    class="bg-white rounded-2xl shadow-md border border-gray-200 max-w-2xl mx-auto overflow-hidden">
+    data-post-id="{{ $post->id }}"
+    class="postViewCard bg-white rounded-2xl shadow-md border border-gray-200 w-full overflow-hidden">
 
-    <!-- Post Header -->
+
     <div class="flex items-center gap-3 p-4">
         <img src="{{ asset('images/logo.png') }}" alt="Profile Image"
             class="w-12 h-12 rounded-full object-cover border">

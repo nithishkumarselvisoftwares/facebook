@@ -245,7 +245,7 @@ public function showdashboard()
                     ->latest();
             }
         ])
-        ->withCount(['likes', 'comments'])
+        ->withCount(['likes', 'comments','shares'])
         ->withExists([
             'likes as liked_by_me' => function ($query) {
                 $query->where('user_id', Auth::id());
