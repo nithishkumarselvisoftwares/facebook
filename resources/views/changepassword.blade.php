@@ -1,13 +1,28 @@
 @extends('layouts.master')
 @section('content')
-            <form method="POST" action="{{ route('change.password') }}" method="POST" class="md:flex flex-col mt-40">
+            <form method="POST" action="{{ route('change.password') }}" class="md:flex flex-col mt-40">
             @csrf 
-            <p class="flex flex-col font-semibold md:bold text-lg flex items mb-3">Change Password</p>
+            <p class="flex flex-col font-semibold md:bold text-lg mb-3">Change Password</p>
                 <div class="justify-center items-center">
-                    <input type="password" name="password" id="password" placeholder="Change Password"
-                        class="w-100 md:w-150 px-4 py-5 placeholder:text-gray-400 mb-2  placeholder:font-semibold border-1 border-gray-400  rounded-2xl mt-2"><br>
-                    <input type="submit" name="submit" value="Change Password"
-                        class="w-100 md:w-150 h-12 mt-8 bg-blue-600 text-white text-xl font-bold rounded-full  border-1 border-transparent mt-2"><br>
+<div class="relative ml-15 md:ml-0 w-100 md:w-150 mt-2">
+                    <input type="password" name="password" id="password" placeholder="Password"
+                        class="w-full px-4 pr-12 py-5 placeholder:text-gray-400 placeholder:font-semibold border border-gray-400 rounded-2xl">
+                    <div id="perror"></div>
+
+                    <!-- Show pass btn -->
+                    <button type="button" id="showBtn" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500">
+                        <i id="password_icon" class="fa-solid fa-eye"></i>
+                    </button>
+
+                    <!-- Hide pass btn -->
+                    <!-- <button type="button" id="hideBtn"
+                                        class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-gray-500">
+                                        <i class="fa-solid fa-eye-slash"></i>
+                                    </button> -->
+                </div>
+                
+                        <input type="submit" name="submit" value="Change Password"
+                        class="w-100 md:w-150 h-12 mt-8 bg-blue-600 text-white text-xl font-bold rounded-full border border-transparent"><br>
                     
                     <div class="h-3 w-full flex justify-center mt-10">
                         <svg aria-label="Meta logo" class="x1kpxq89 x1247r65" role="img" viewBox="0 0 500 100">
@@ -44,8 +59,57 @@
                             <path
                                 d="m75.195 19.935.007-.009c2.447 3.223 5.264 7.229 9.33 13.62l-.005.005c2.478 3.906 5.09 8.208 7.88 12.945l9.663 16.386c8.978 15.157 13.364 19.39 20.012 19.39.31 0 .617-.012.918-.037v16.76c-.183.003-.367.005-.551.005-14.323 0-22.777-6.281-35.182-27.447L77.604 55.1l-.625-1.065L77 54c-2.386-4.175-7.606-12.685-11.973-19.232l.005-.008-.62-.91C63.153 31.983 61.985 30.313 61 29l-.066.024c-7.006-9.172-11.818-11.75-17.964-11.75-.324 0-.648.012-.97.037V.016c.322-.01.646-.016.97-.016 12.182 0 21.17 5.36 32.225 19.935Z"
                                 fill="url(#_R_l6kqsqppb6amH3_)"></path>
-                        </svg><!--  -->
+                        </svg>
                     </div>
                 </div>
             </form>
+            <script>
+    $(document).ready(function () {
+
+        $('#showBtn').on('click', function () {
+            let passwordInput = $('#password');
+            let passwordIcon = $('#password_icon');
+
+            if (passwordInput.attr('type') === 'password') {
+                passwordInput.attr('type', 'text');
+                passwordIcon.removeClass('fa-eye').addClass('fa-eye-slash');
+            } else {
+                passwordInput.attr('type', 'password');
+                passwordIcon.removeClass('fa-eye-slash').addClass('fa-eye');
+            }
+        });
+
+        $('form').on('submit', function (e) {
+            let isvalid = true;
+
+            let passwordRegex = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_\-+=]).{8,}$/;
+            let password = $('#password').val();
+
+            $('#perror').html('');
+
+            if (password.length === 0) {
+                $('#perror').html("Enter The Password").css("color", "red");
+                isvalid = false;
+            } else if (password.length < 8) {
+                $('#perror').html("Password Must be Greater Than Or Equal To 8").css("color", "red");
+                isvalid = false;
+            } else if (password.length > 15) {
+                $('#perror').html("Password Must Be Lesser Than 15 Characters").css("color", "red");
+                isvalid = false;
+            } else if (!passwordRegex.test(password)) {
+                $('#perror').html("Weak Password. Password Not Valid").css("color", "red");
+                isvalid = false;
+            }
+
+            if (!isvalid) {
+                e.preventDefault();
+            }
+        });
+
+        $('#password').on('input', function () {
+            $('#perror').html('');
+        });
+
+    });
+</script>
 @endsection

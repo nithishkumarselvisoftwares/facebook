@@ -91,10 +91,7 @@
                 let isvalid = true;
                 let passwordRegex = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_\-+=]).{8,}$/;
                 let passwordckh = $('#password').val();
-                if (!passwordRegex.test(passwordckh)) {
-                    $('#perror').html("Weak Password.Password Not Valid").css("color", "red");
-                    isvalid = false;
-                }
+               
                 if ($('#password').val().length < 8) {
                     $('#perror').html("Password Must be Greater Than Or Equal To 8").css("color", "red");
                     isvalid = false;

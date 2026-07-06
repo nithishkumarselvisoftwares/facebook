@@ -2,10 +2,15 @@
 @section('content')
             <form method="POST" action="{{ route('forgetpage.verify') }}" method="POST" class="md:flex flex-col mt-40">
             @csrf    
-            <p class="flex flex-col font-semibold md:bold text-lg flex items mb-3">Forget Password</p>
+            <p class="flex flex-col font-semibold ml-15 md:ml-0 md:bold text-lg flex items mb-3">Forget Password</p>
                 <div class="justify-center items-center">
+                    <p id="eerror" class=" !text-red-500 text-wrap ml-15 mr-10 md:ml-0 md:mr-0">
+                         @error('errorval')
+                    {{ $message }}
+                @enderror
+            </p>
                     <input type="email" name="email" id="email" placeholder="Enter Your Email"
-                        class="w-100 md:w-150 px-4 py-5 placeholder:text-gray-400 mb-2  placeholder:font-semibold border-1 border-gray-400  rounded-2xl mt-2"><br>
+                        class="w-100 md:w-150 px-4 py-5 flex ml-15 md:ml-0  placeholder:text-gray-400   placeholder:font-semibold border-1 border-gray-400  rounded-2xl mt-2"><br>
                     <p id="eerror" class=" !text-red-500 text-wrap ml-15 mr-10 md:ml-0 md:mr-0">
                          @error('email')
                     {{ $message }}

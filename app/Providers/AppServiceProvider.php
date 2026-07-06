@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use Auth;
+use Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::define('selfDelete', function (User $user,Post $post) {
+            return $user->id === $post->user_id;
+        });
     }
 }

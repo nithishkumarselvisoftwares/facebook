@@ -91,7 +91,10 @@ class UsersController extends Controller
         if (!session('forgot_email')) {
             return redirect('/forget-password')->with('error', 'Please enter your email first');
         }
-
+        if(request()->input()==""){
+            return redirect()->route('/verifyotp')->withErrors(['errorval' => 'Provide Value'])
+            ->withInput();
+        }
         if ($request->otp != session('forgot_otp')) {
             return redirect('/verifyotp')->with('error', 'Invalid OTP');
         }
@@ -127,31 +130,39 @@ class UsersController extends Controller
         return view('/changepassword');
     }
 
-    public function changepassword(Request $request)
-    {
-        if (!session('otp_verified') || $request || !session('forgot_email')) {
-            return redirect('/forget-password');
-        }
+public function changepassword(Request $request)
+{
+    if (!session('otp_verified') || !session('forgot_email')) {
+        return redirect('/forget-password');
+    }
 
-        // if ($request->password != $request->confirm_password) {
-        //     return redirect('/change-password')->with('error', 'Password and confirm password do not match');
-        // }
-        DB::table('users')
-            ->where('email', session('forgot_email'))
-            ->update([
-                'password' => Hash::make($request->password),
-                'updated_at' => now(),
-            ]);
+    $request->validate([
+        'password' => [
+            'required',
+            'string',
+            'min:8',
+            'max:15',
+            'regex:/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_\-+=]).+$/'
+        ],
+    ], [
+        'password.regex' => 'Password must contain uppercase, lowercase, number, and special character.',
+    ]);
 
-        session()->forget([
-            'forgot_email',
-            'forgot_otp',
-            'otp_verified',
+    DB::table('users')
+        ->where('email', session('forgot_email'))
+        ->update([
+            'password' => Hash::make($request->password),
+            'updated_at' => now(),
         ]);
 
-        return redirect('dashboard')->with('success', 'Password changed successfully. Please login.');
-    }
-    public function verifyEmail(Request $request)
+    session()->forget([
+        'forgot_email',
+        'forgot_otp',
+        'otp_verified',
+    ]);
+
+    return redirect('/')->with('success', 'Password changed successfully. Please login.');
+}    public function verifyEmail(Request $request)
     {
         $email_exists = User::where('email', $request->email)->exists();
 
@@ -209,7 +220,7 @@ class UsersController extends Controller
             ->first();
 
         if (!$user) {
-            return redirect('/forget-password')->with('email','Email Not Found');
+            return redirect('/forget-password')->with('message','Email Not Found');
         }
 
         $otp = rand(100000, 999999);
@@ -256,7 +267,7 @@ public function showdashboard()
 
     $people = User::where('id', '!=', Auth::id())
         ->latest()
-        ->paginate(15, ['*'], 'people_page');
+        ->paginate(7, ['*'], 'people_page');
 
     return view('dashboard', [
         'posts' => $posts,
@@ -266,36 +277,3 @@ public function showdashboard()
 }
 
 
-
-// .................
-// $user = DB::table('users')
-//             ->where('email', $request->email)
-//             ->first();
-
-//         if (!$user) {
-//             return redirect()->route('login');
-//         }
-
-//         if (!Hash::check($request->password, $user->password)) {
-//             return redirect()->route('login');
-//         }
-
-//         session([
-//             'user_id' => $user->id,
-//             'name' => $user->name,
-//             'email' => $user->email,
-//         ]);
-
-//         return redirect('/dashboard');
-//     }
-
-
-
-
-// Sign up 
-// $user = DB::table('users')->insert([
-//             'name' => $request->name,
-//             'email' => $request->email,
-//             'password' => hash::make($request->password),
-//         ]);
-//         return redirect('dashboard')->with('name', $request->name);

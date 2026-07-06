@@ -23,14 +23,17 @@ Route::get('/change-password', [UsersController::class, 'showchangepasswordform'
 Route::post('/change-password', [UsersController::class, 'changepassword'])->name('change.password');
 Route::post('verify-email', [UsersController::class, 'verifyEmail']);
 Route::post('/logout',[UsersController::class,'logout'])->name('logout')->middleware('auth');
-
+Route::delete('/post/destroy/{post_id}', [PostController::class, 'destroy'])->name('posts.destroy')->middleware('auth');
 Route::get('dashboard', [UsersController::class, 'showdashboard'])
     ->middleware('auth')
     ->name('dashboard');
-
-
-
-
+Route::put('update/post/{post_id}', [PostController::class, 'update'])->name('posts.update')->middleware('auth');
+Route::get('/search', [\App\Http\Controllers\NavBarController::class, 'showSearchResults'])->name('search.results');
+Route::post('/search', [\App\Http\Controllers\NavBarController::class, 'search'])->name('search');
+Route::post('/profile/{user}', [\App\Http\Controllers\ProfileController::class, 'showProfile'])->middleware('auth')->name('profile.show');
+Route::get('profile/view',function(){
+    return view('profile');
+})->name('profile.view');
 Route::post('/posts/store', [PostController::class, 'store'])
     ->name('posts.store')
     ->middleware('auth');

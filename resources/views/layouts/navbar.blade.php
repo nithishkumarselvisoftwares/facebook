@@ -25,7 +25,7 @@
                 <i class="fa-solid fa-house mr-1"></i>Home
             </a>
 
-            <form action="" method="GET" class="flex items-center gap-2">
+            <form action="{{ route('profile.view') }}" method="GET" class="flex items-center gap-2">
                 <input type="search" name="search" placeholder="Search"
                     class="text-black px-4 py-2 rounded-2xl bg-white outline-none w-52">
 

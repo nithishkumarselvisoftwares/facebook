@@ -15,8 +15,7 @@ class session_handling
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
-    {
-        
+    {   
         if(Auth::user()){
             return $next($request);
         }
@@ -24,5 +23,4 @@ class session_handling
         return redirect('loginpage');
     }
     }
-   
 }

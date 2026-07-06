@@ -20,6 +20,7 @@ class PostController extends Controller
             'user_id' => Auth::id(),
             'captions' => $request->captions,
             'status' => 'Active',
+            
         ]);
 
         if ($request->hasFile('image')) {
@@ -49,7 +50,7 @@ class PostController extends Controller
             ])->render(),
         ]);
     }
-
+     
     public function showSinglePost($post_id)
     {
         $post = Post::with([
@@ -64,4 +65,79 @@ class PostController extends Controller
             'post' => $post,
         ]);
     }
+    public function destroy($post_id)
+    {
+        $post = Post::findOrFail($post_id);
+
+        if ($post->user_id !== Auth::id()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Unauthorized action',
+            ], 403);
+        }
+
+        $post->delete();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Post deleted successfully',
+        ]);
+    }
+   public function update(Request $request, $post_id)
+{
+    $post = Post::with('images')->findOrFail($post_id);
+
+    if ($post->user_id !== Auth::id()) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Unauthorized action',
+        ], 403);
+    }
+
+    $request->validate([
+        'captions' => 'nullable|string',
+        'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+    ]);
+
+    $post->captions = $request->captions;
+    $post->save();
+
+    if ($request->hasFile('image')) {
+
+        foreach ($post->images as $oldImage) {
+
+            if (Storage::disk('public')->exists($oldImage->file_path)) {
+                Storage::disk('public')->delete($oldImage->file_path);
+            }
+
+            $oldImage->delete();
+        }
+
+        $image = $request->file('image');
+
+        $imagePath = $image->store('posts', 'public');
+
+        PostImage::create([
+            'post_id' => $post->id,
+            'file_path' => $imagePath,
+            'file_type' => $image->getClientOriginalExtension(),
+        ]);
+    }
+
+    $post->load('images');
+
+    $imageUrl = null;
+
+    if ($post->images->first()) {
+        $imageUrl = asset('storage/' . $post->images->first()->file_path);
+    }
+
+    return response()->json([
+        'status' => true,
+        'message' => 'Post updated successfully',
+        'post_id' => $post->id,
+        'captions' => $post->captions,
+        'image_url' => $imageUrl,
+    ]);
+}
 }

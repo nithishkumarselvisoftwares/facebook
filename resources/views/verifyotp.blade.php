@@ -2,14 +2,14 @@
 @section('content')
             <form method="POST" action="{{ route('verifyotppage') }}" method="POST" onsubmit="return validateEmail()"class="md:flex flex-col mt-40">
             @csrf 
-            <p class="flex flex-col font-semibold md:bold text-lg flex items mb-3">Verify Otp</p>
+            <p class="flex flex-col font-semibold ml-15 md:ml-0 md:bold text-lg flex items mb-3">Verify Otp</p>
                 <div class="justify-center items-center">
-                    <input type="text" name="otp" id="email" placeholder="Enter otp"
-                        class="w-100 md:w-150 px-4 py-5 placeholder:text-gray-400 mb-2  placeholder:font-semibold border-1 border-gray-400  rounded-2xl mt-2"><br>
+                    <input type="text" name="otp" id="email" placeholder="Enter Otp"
+                        class="w-100 md:w-150 px-4 py-5 ml-15 md:ml-0 placeholder:text-gray-400 mb-2  placeholder:font-semibold border-1 border-gray-400  rounded-2xl mt-2"><br>
                     <input type="submit" name="submit" value="Verify Otp"
-                        class="w-100 md:w-150 h-12 mt-8 bg-blue-600 text-white text-xl font-bold rounded-full  border-1 border-transparent mt-2"><br>
+                        class="w-100 md:w-150 h-12 mt-8 ml-15 md:ml-0 bg-blue-600 text-white text-xl font-bold rounded-full  border-1 border-transparent mt-2"><br>
                     
-                    <div class="h-3 w-full flex justify-center mt-10">
+                    <div class="h-3 ml-7 md:ml-0 w-full flex justify-center mt-10">
                         <svg aria-label="Meta logo" class="x1kpxq89 x1247r65" role="img" viewBox="0 0 500 100">
                             <defs>
                                 <linearGradient gradientUnits="userSpaceOnUse" id="_R_l6kqsqppb6amH1_" x1="124.38"
