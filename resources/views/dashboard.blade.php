@@ -247,7 +247,6 @@
 
         </div>
 
-        <!-- RIGHT COLUMN / PEOPLE + COMMENTS -->
         <div id="mobileCol3"
             class="w-full lg:w-[280px] xl:w-[360px] shrink-0 bg-gray-200 overflow-y-auto no-scrollbar hidden lg:block pb-20 lg:pb-0">
 
@@ -290,12 +289,12 @@
 
                                 <div class="grid grid-cols-2 gap-2 mt-3">
 
-                                    <a href="{{ route('profile.show', ['user' => $person->id]) }}"
+                                    <a href="{{ route('profile.show') }}"
                                         class="text-center bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-xl font-bold text-sm">
                                         Visit Profile
                                     </a>
 
-                                    <a href="{{ url('/messages/' . $person->id) }}"
+                                    <a href="{{ route('profile.show') }}"
                                         class="text-center bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 rounded-xl font-bold text-sm">
                                         Message
                                     </a>
@@ -461,7 +460,7 @@
 
         <button type="button"
             class="mobileNavBtn flex flex-col items-center justify-center gap-1 text-gray-500 flex-1 h-full"
-            data-target="mobileCol1">
+            data-target="mobileCol1" id="btnCreate">
             <i class="fa-solid fa-square-plus text-xl"></i>
             <span class="text-xs font-bold">Create</span>
         </button>
@@ -482,548 +481,550 @@
         <span id="globalToastText">Done!</span>
     </div>
 
-    <!-- FULL SCRIPT -->
-    <script>
-        $(document).ready(function () {
-            let previewObjectUrl = null;
+   <script>
+    $(document).ready(function () {
+        let previewObjectUrl = null;
 
-            function clearImagePreview() {
-                if (previewObjectUrl) {
-                    URL.revokeObjectURL(previewObjectUrl);
-                    previewObjectUrl = null;
+        function clearImagePreview() {
+            if (previewObjectUrl) {
+                URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = null;
+            }
+
+            $('#image').val('');
+            $('#imagePreview').attr('src', '');
+            $('#previewBox').addClass('hidden');
+        }
+
+        window.showToast = function (message) {
+            $('#globalToastText').text(message);
+
+            $('#globalToast')
+                .stop(true, true)
+                .css('opacity', 0)
+                .css('display', 'flex')
+                .animate({ opacity: 1 }, 200)
+                .delay(1800)
+                .animate({ opacity: 0 }, 400, function () {
+                    $(this).css('display', 'none');
+                });
+        };
+
+        const youtubeRegex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+
+        window.renderYoutubeEmbeds = function (scope) {
+            $(scope).find('.postCaption').each(function () {
+                let $caption = $(this);
+
+                if ($caption.data('ytProcessed')) {
+                    return;
                 }
 
-                $('#image').val('');
+                $caption.data('ytProcessed', true);
+
+                let match = $caption.text().match(youtubeRegex);
+
+                if (!match) {
+                    return;
+                }
+
+                let videoId = match[1];
+                let $captionWrap = $caption.closest('.px-4.pb-3');
+
+                if ($captionWrap.length === 0) {
+                    $captionWrap = $caption.parent();
+                }
+
+                if ($captionWrap.next('.youtubeEmbed').length > 0) {
+                    return;
+                }
+
+                let $embed = $(
+                    '<div class="youtubeEmbed w-full aspect-video bg-black">' +
+                        '<iframe class="w-full h-full" src="https://www.youtube.com/embed/' + videoId + '" ' +
+                            'title="YouTube video player" frameborder="0" ' +
+                            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+                            'allowfullscreen>' +
+                        '</iframe>' +
+                    '</div>'
+                );
+
+                $captionWrap.after($embed);
+            });
+        };
+
+        const mobileCols = ['mobileCol1', 'mobileCol2', 'mobileCol3'];
+
+        window.showMobileCol = function (targetId) {
+            mobileCols.forEach(function (id) {
+                if (id === targetId) {
+                    $('#' + id).removeClass('hidden');
+                } else {
+                    $('#' + id).addClass('hidden');
+                }
+            });
+
+            $('.mobileNavBtn')
+                .removeClass('text-blue-500')
+                .addClass('text-gray-500');
+
+            $('.mobileNavBtn[data-target="' + targetId + '"]')
+                .removeClass('text-gray-500')
+                .addClass('text-blue-500');
+        };
+
+        $('#image').on('change', function () {
+            let file = this.files[0];
+
+            if (!file) {
+                clearImagePreview();
+                return;
+            }
+
+            if (previewObjectUrl) {
+                URL.revokeObjectURL(previewObjectUrl);
+            }
+
+            previewObjectUrl = URL.createObjectURL(file);
+
+            $('#imagePreview').attr('src', previewObjectUrl);
+            $('#previewBox').removeClass('hidden');
+        });
+
+        $('#removePreview').on('click', function () {
+            clearImagePreview();
+        });
+
+        $(document).on('click', '.edit-post-btn', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            let button = $(this);
+
+            let postId = button.data('post-id');
+            let caption = button.attr('data-caption') || '';
+            let imageUrl = button.data('image') || '';
+            let updateUrl = button.data('update-url');
+
+            $('#captions').val(caption);
+            $('#editPostId').val(postId);
+            $('#updateUrl').val(updateUrl);
+
+            $('#postSubmitBtn').text('Update');
+            $('#cancelEditBtn').removeClass('hidden');
+
+            $('#texterror')
+                .html('')
+                .removeClass('text-red-500 text-green-500 font-bold');
+
+            if (imageUrl) {
+                $('#imagePreview').attr('src', imageUrl);
+                $('#previewBox').removeClass('hidden');
+            } else {
                 $('#imagePreview').attr('src', '');
                 $('#previewBox').addClass('hidden');
             }
 
-            window.showToast = function (message) {
-                $('#globalToastText').text(message);
+            $('#image').val('');
 
-                $('#globalToast')
-                    .stop(true, true)
-                    .css('opacity', 0)
-                    .css('display', 'flex')
-                    .animate({ opacity: 1 }, 200)
-                    .delay(1800)
-                    .animate({ opacity: 0 }, 400, function () {
-                        $(this).css('display', 'none');
-                    });
-            };
+            $('.post-menu').addClass('hidden');
 
-            const youtubeRegex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            if (window.matchMedia('(max-width: 1023px)').matches) {
+                showMobileCol('mobileCol1');
+            }
 
-            window.renderYoutubeEmbeds = function (scope) {
-                $(scope).find('.postCaption').each(function () {
-                    let $caption = $(this);
+            $('#mobileCol1').animate({
+                scrollTop: 0
+            }, 300);
 
-                    if ($caption.data('ytProcessed')) {
-                        return;
-                    }
+            return false;
+        });
 
-                    $caption.data('ytProcessed', true);
+        $(document).on('click', '#cancelEditBtn', function () {
+            $('#postid')[0].reset();
 
-                    let match = $caption.text().match(youtubeRegex);
+            $('#editPostId').val('');
+            $('#updateUrl').val('');
 
-                    if (!match) {
-                        return;
-                    }
+            $('#postSubmitBtn').text('Post');
+            $('#cancelEditBtn').addClass('hidden');
 
-                    let videoId = match[1];
-                    let $captionWrap = $caption.closest('.px-4.pb-3');
+            clearImagePreview();
 
-                    if ($captionWrap.length === 0) {
-                        $captionWrap = $caption.parent();
-                    }
+            $('#texterror')
+                .html('')
+                .removeClass('text-red-500 text-green-500 font-bold');
+        });
 
-                    if ($captionWrap.next('.youtubeEmbed').length > 0) {
-                        return;
-                    }
+        $('#postid').on('submit', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
 
-                    let $embed = $(
-                        '<div class="youtubeEmbed w-full aspect-video bg-black">' +
-                            '<iframe class="w-full h-full" src="https://www.youtube.com/embed/' + videoId + '" ' +
-                                'title="YouTube video player" frameborder="0" ' +
-                                'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-                                'allowfullscreen>' +
-                            '</iframe>' +
-                        '</div>'
-                    );
+            let formData = new FormData(this);
 
-                    $captionWrap.after($embed);
-                });
-            };
+            let editPostId = $('#editPostId').val();
+            let updateUrl = $('#updateUrl').val();
 
-            const mobileCols = ['mobileCol1', 'mobileCol2', 'mobileCol3'];
+            let ajaxUrl = "{{ route('posts.store') }}";
 
-            window.showMobileCol = function (targetId) {
-                mobileCols.forEach(function (id) {
-                    if (id === targetId) {
-                        $('#' + id).removeClass('hidden');
-                    } else {
-                        $('#' + id).addClass('hidden');
-                    }
-                });
+            if (editPostId) {
+                ajaxUrl = updateUrl;
 
-                $('.mobileNavBtn')
-                    .removeClass('text-blue-500')
-                    .addClass('text-gray-500');
-
-                $('.mobileNavBtn[data-target="' + targetId + '"]')
-                    .removeClass('text-gray-500')
-                    .addClass('text-blue-500');
-            };
-
-            $('#image').on('change', function () {
-                let file = this.files[0];
-
-                if (!file) {
-                    clearImagePreview();
-                    return;
-                }
-
-                if (previewObjectUrl) {
-                    URL.revokeObjectURL(previewObjectUrl);
-                }
-
-                previewObjectUrl = URL.createObjectURL(file);
-
-                $('#imagePreview').attr('src', previewObjectUrl);
-                $('#previewBox').removeClass('hidden');
-            });
-
-            $('#removePreview').on('click', function () {
-                clearImagePreview();
-            });
-
-            $(document).on('click', '.edit-post-btn', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-
-                let button = $(this);
-
-                let postId = button.data('post-id');
-                let caption = button.attr('data-caption') || '';
-                let imageUrl = button.data('image') || '';
-                let updateUrl = button.data('update-url');
-
-                $('#captions').val(caption);
-                $('#editPostId').val(postId);
-                $('#updateUrl').val(updateUrl);
-
-                $('#postSubmitBtn').text('Update');
-                $('#cancelEditBtn').removeClass('hidden');
-
-                $('#texterror')
-                    .html('')
-                    .removeClass('text-red-500 text-green-500 font-bold');
-
-                if (imageUrl) {
-                    $('#imagePreview').attr('src', imageUrl);
-                    $('#previewBox').removeClass('hidden');
+                if (formData.has('_method')) {
+                    formData.set('_method', 'PUT');
                 } else {
-                    $('#imagePreview').attr('src', '');
-                    $('#previewBox').addClass('hidden');
+                    formData.append('_method', 'PUT');
                 }
+            }
 
-                $('#image').val('');
+            $('#texterror')
+                .html('')
+                .removeClass('text-red-500 text-green-500 font-bold');
 
-                $('.post-menu').addClass('hidden');
+            $.ajax({
+                url: ajaxUrl,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
 
-                if (window.matchMedia('(max-width: 1023px)').matches) {
-                    showMobileCol('mobileCol1');
-                }
+                success: function (response) {
+                    if (editPostId) {
+                        $('#postCaption-' + editPostId)
+                            .text(response.captions || '')
+                            .removeData('ytProcessed');
 
-                $('#mobileCol1').animate({
-                    scrollTop: 0
-                }, 300);
+                        let captionWrap = $('#postCaption-' + editPostId).closest('.px-4.pb-3');
 
-                return false;
-            });
-
-            $(document).on('click', '#cancelEditBtn', function () {
-                $('#postid')[0].reset();
-
-                $('#editPostId').val('');
-                $('#updateUrl').val('');
-
-                $('#postSubmitBtn').text('Post');
-                $('#cancelEditBtn').addClass('hidden');
-
-                clearImagePreview();
-
-                $('#texterror')
-                    .html('')
-                    .removeClass('text-red-500 text-green-500 font-bold');
-            });
-
-            $('#postid').on('submit', function (e) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-
-                let formData = new FormData(this);
-
-                let editPostId = $('#editPostId').val();
-                let updateUrl = $('#updateUrl').val();
-
-                let ajaxUrl = "{{ route('posts.store') }}";
-
-                if (editPostId) {
-    ajaxUrl = updateUrl;
-
-    if (formData.has('_method')) {
-        formData.set('_method', 'PUT');
-    } else {
-        formData.append('_method', 'PUT');
-    }
-}
-
-                $('#texterror')
-                    .html('')
-                    .removeClass('text-red-500 text-green-500 font-bold');
-
-                $.ajax({
-                    url: ajaxUrl,
-                    type: "POST",
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-
-                    success: function (response) {
-                        if (editPostId) {
-                            $('#postCaption-' + editPostId)
-                                .text(response.captions || '')
-                                .removeData('ytProcessed');
-
-                            let captionWrap = $('#postCaption-' + editPostId).closest('.px-4.pb-3');
-
-                            if (captionWrap.length === 0) {
-                                captionWrap = $('#postCaption-' + editPostId).parent();
-                            }
-
-                            captionWrap.next('.youtubeEmbed').remove();
-
-                            if (response.image_url) {
-                                if ($('#postImage-' + editPostId).length) {
-                                    $('#postImage-' + editPostId).attr('src', response.image_url);
-                                } else {
-                                    $('#postCard-' + editPostId).find('.grid.grid-cols-3').before(
-                                        '<div class="postImageBox w-full h-[500px] overflow-hidden bg-gray-200">' +
-                                            '<img id="postImage-' + editPostId + '" src="' + response.image_url + '" alt="Post Image" class="w-full h-full object-cover">' +
-                                        '</div>'
-                                    );
-                                }
-                            }
-
-                            renderYoutubeEmbeds('#postCard-' + editPostId);
-
-                            $('#postid')[0].reset();
-
-                            $('#editPostId').val('');
-                            $('#updateUrl').val('');
-
-                            $('#postSubmitBtn').text('Post');
-                            $('#cancelEditBtn').addClass('hidden');
-
-                            clearImagePreview();
-
-                            $('#texterror')
-                                .html(response.message)
-                                .addClass('text-green-500 font-bold');
-
-                            showToast(response.message || 'Post updated successfully!');
-
-                            return;
+                        if (captionWrap.length === 0) {
+                            captionWrap = $('#postCaption-' + editPostId).parent();
                         }
 
-                        $('#noPosts').remove();
+                        captionWrap.next('.youtubeEmbed').remove();
 
-                        $('#postsList').prepend(response.post_html);
-                        $('#commentsWindowsArea').append(response.comments_window_html);
+                        if (response.image_url) {
+                            if ($('#postImage-' + editPostId).length) {
+                                $('#postImage-' + editPostId).attr('src', response.image_url);
+                            } else {
+                                $('#postCard-' + editPostId).find('.grid.grid-cols-3').before(
+                                    '<div class="postImageBox w-full h-[500px] overflow-hidden bg-gray-200">' +
+                                        '<img id="postImage-' + editPostId + '" src="' + response.image_url + '" alt="Post Image" class="w-full h-full object-cover">' +
+                                    '</div>'
+                                );
+                            }
+                        }
 
-                        $('#postsList img')
-                            .off('load.reflow')
-                            .one('load.reflow', function () {
-                                $(window).trigger('resize');
-                            });
-
-                        renderYoutubeEmbeds('#postsList');
+                        renderYoutubeEmbeds('#postCard-' + editPostId);
 
                         $('#postid')[0].reset();
+
+                        $('#editPostId').val('');
+                        $('#updateUrl').val('');
+
+                        $('#postSubmitBtn').text('Post');
+                        $('#cancelEditBtn').addClass('hidden');
+
                         clearImagePreview();
 
                         $('#texterror')
                             .html(response.message)
                             .addClass('text-green-500 font-bold');
 
-                        showToast(response.message || 'Post created successfully!');
-                    },
+                        showToast(response.message || 'Post updated successfully!');
 
-                    error: function (xhr) {
-                        console.log(xhr.responseText);
-
-                        if (xhr.status === 422) {
-                            let errors = xhr.responseJSON.errors;
-                            let firstError = Object.values(errors)[0][0];
-
-                            $('#texterror')
-                                .html(firstError)
-                                .addClass('text-red-500 font-bold');
-                        } else if (xhr.status === 403) {
-                            alert('Unauthorized action');
-                        } else {
-                            alert('Post save failed');
-                        }
+                        return;
                     }
-                });
 
-                return false;
-            });
+                    $('#noPosts').remove();
 
-            $(document).on('submit', '.delete-post-form', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
+                    $('#postsList').prepend(response.post_html);
+                    $('#commentsWindowsArea').append(response.comments_window_html);
 
-                let form = $(this);
-                let deleteUrl = form.attr('action');
-                let postId = form.data('post-id');
+                    $('#postsList img')
+                        .off('load.reflow')
+                        .one('load.reflow', function () {
+                            $(window).trigger('resize');
+                        });
 
-                if (!confirm('Are you sure you want to delete this post?')) {
-                    return;
-                }
+                    renderYoutubeEmbeds('#postsList');
 
-                $.ajax({
-                    url: deleteUrl,
-                    type: "POST",
-                    data: form.serialize(),
+                    $('#postid')[0].reset();
+                    clearImagePreview();
 
-                    success: function (response) {
-                        $('.post-menu').addClass('hidden');
+                    $('#texterror')
+                        .html(response.message)
+                        .addClass('text-green-500 font-bold');
 
-                        $('#postCard-' + postId).remove();
-                        $('#commentsWindow-' + postId).remove();
+                    showToast(response.message || 'Post created successfully!');
+                },
 
-                        showToast(response.message || 'Post deleted successfully!');
-                    },
+                error: function (xhr) {
+                    console.log(xhr.responseText);
 
-                    error: function (xhr) {
-                        console.log(xhr.responseText);
+                    if (xhr.status === 422) {
+                        let errors = xhr.responseJSON.errors;
+                        let firstError = Object.values(errors)[0][0];
 
-                        if (xhr.status === 403) {
-                            alert('You are not allowed to delete this post');
-                        } else if (xhr.status === 404) {
-                            alert('Post not found');
-                        } else {
-                            alert('Post deletion failed');
-                        }
+                        $('#texterror')
+                            .html(firstError)
+                            .addClass('text-red-500 font-bold');
+                    } else if (xhr.status === 403) {
+                        alert('Unauthorized action');
+                    } else {
+                        alert('Post save failed');
                     }
-                });
-            });
-
-            $(document).on('click', '.postLikeBtn', function () {
-                let button = $(this);
-                let postId = button.data('post-id');
-
-                $.ajax({
-                    url: '/posts/' + postId + '/like',
-                    type: 'POST',
-                    data: {
-                        _token: '{{ csrf_token() }}'
-                    },
-
-                    success: function (response) {
-                        $('#postLikeCount-' + postId).text(response.like_count);
-
-                        if (response.liked) {
-                            button.removeClass('text-gray-600').addClass('text-blue-500');
-                            button.find('i').removeClass('fa-regular').addClass('fa-solid');
-                            button.find('span').text('Liked');
-                        } else {
-                            button.removeClass('text-blue-500').addClass('text-gray-600');
-                            button.find('i').removeClass('fa-solid').addClass('fa-regular');
-                            button.find('span').text('Like');
-                        }
-                    },
-
-                    error: function (xhr) {
-                        console.log(xhr.responseText);
-                        alert('Like failed');
-                    }
-                });
-            });
-
-            $(document).on('click', '.openCommentsBtn', function () {
-                let postId = $(this).data('post-id');
-
-                $('#column3Default').addClass('hidden');
-                $('.commentsWindow').addClass('hidden');
-                $('#commentsWindow-' + postId).removeClass('hidden');
-
-                if (window.matchMedia('(max-width: 1023px)').matches) {
-                    showMobileCol('mobileCol3');
                 }
             });
 
-            $(document).on('click', '.backToColumn3', function () {
-                $('.commentsWindow').addClass('hidden');
-                $('#column3Default').removeClass('hidden');
-
-                if (window.matchMedia('(max-width: 1023px)').matches) {
-                    showMobileCol('mobileCol2');
-                }
-            });
-
-            $(document).on('submit', '.commentForm', function (e) {
-                e.preventDefault();
-
-                let form = $(this);
-                let postId = form.data('post-id');
-                let commentText = form.find('textarea[name="comments"]').val();
-
-                form.find('.commentError')
-                    .addClass('hidden')
-                    .text('');
-
-                $.ajax({
-                    url: '/posts/' + postId + '/comment',
-                    type: 'POST',
-                    data: {
-                        _token: '{{ csrf_token() }}',
-                        comments: commentText
-                    },
-
-                    success: function (response) {
-                        $('#noComments-' + postId).remove();
-
-                        $('#commentsList-' + postId).prepend(response.comment_html);
-
-                        $('#postCommentCount-' + postId).text(response.comment_count);
-
-                        form.find('textarea[name="comments"]').val('');
-                    },
-
-                    error: function (xhr) {
-                        if (xhr.status === 422) {
-                            let errors = xhr.responseJSON.errors;
-                            let firstError = Object.values(errors)[0][0];
-
-                            form.find('.commentError')
-                                .removeClass('hidden')
-                                .text(firstError);
-                        } else {
-                            console.log(xhr.responseText);
-                            alert('Comment failed');
-                        }
-                    }
-                });
-            });
-
-            $(document).on('click', '.commentLikeBtn', function () {
-                let button = $(this);
-                let commentId = button.data('comment-id');
-
-                $.ajax({
-                    url: '/comments/' + commentId + '/like',
-                    type: 'POST',
-                    data: {
-                        _token: '{{ csrf_token() }}'
-                    },
-
-                    success: function (response) {
-                        $('#commentLikeCount-' + commentId).text(response.like_count);
-
-                        if (response.liked) {
-                            button.removeClass('text-gray-500').addClass('text-blue-500');
-                        } else {
-                            button.removeClass('text-blue-500').addClass('text-gray-500');
-                        }
-                    },
-
-                    error: function (xhr) {
-                        console.log(xhr.responseText);
-                        alert('Comment like failed');
-                    }
-                });
-            });
-
-            $(document).on('click', '.shareBtn', function () {
-                let button = $(this);
-                let postId = button.data('post-id');
-                let fallbackLink = button.data('share-link');
-
-                $.ajax({
-                    url: '/posts/' + postId + '/share',
-                    type: 'POST',
-                    data: {
-                        _token: '{{ csrf_token() }}'
-                    },
-
-                    success: function (response) {
-                        let linkToCopy = response.share_link || fallbackLink;
-
-                        if (navigator.clipboard && linkToCopy) {
-                            navigator.clipboard.writeText(linkToCopy);
-                        }
-
-                        $('#shareCount-' + postId).text(response.share_count);
-
-                        showToast(response.message || 'Link copied to clipboard!');
-                    },
-
-                    error: function (xhr) {
-                        console.log(xhr.responseText);
-                        alert('Share failed');
-                    }
-                });
-            });
-
-            $(document).on('click', '.post-menu-btn', function (e) {
-                e.stopPropagation();
-
-                let currentMenu = $(this).siblings('.post-menu');
-
-                $('.post-menu').not(currentMenu).addClass('hidden');
-
-                currentMenu.toggleClass('hidden');
-            });
-
-            $(document).on('click', '.post-menu', function (e) {
-                e.stopPropagation();
-            });
-
-            $(document).on('click', function () {
-                $('.post-menu').addClass('hidden');
-            });
-
-            $(document).on('click', '.mobileNavBtn', function () {
-                showMobileCol($(this).data('target'));
-            });
-
-            $('.postViewCard').each(function () {
-                let postId = $(this).data('post-id');
-
-                $.ajax({
-                    url: "{{ route('post.view.store') }}",
-                    type: "POST",
-                    data: {
-                        _token: "{{ csrf_token() }}",
-                        post_id: postId
-                    },
-
-                    success: function (response) {
-                        console.log('View stored:', response);
-                    },
-
-                    error: function (xhr) {
-                        console.log('View store error:', xhr.status);
-                        console.log(xhr.responseText);
-                    }
-                });
-            });
-
-            renderYoutubeEmbeds('#postsList');
+            return false;
         });
-    </script>
+
+        $(document).on('submit', '.delete-post-form', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            let form = $(this);
+            let deleteUrl = form.attr('action');
+            let postId = form.data('post-id');
+
+            if (!confirm('Are you sure you want to delete this post?')) {
+                return;
+            }
+
+            $.ajax({
+                url: deleteUrl,
+                type: "POST",
+                data: form.serialize(),
+
+                success: function (response) {
+                    $('.post-menu').addClass('hidden');
+
+                    $('#postCard-' + postId).remove();
+                    $('#commentsWindow-' + postId).remove();
+
+                    showToast(response.message || 'Post deleted successfully!');
+                },
+
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+
+                    if (xhr.status === 403) {
+                        alert('You are not allowed to delete this post');
+                    } else if (xhr.status === 404) {
+                        alert('Post not found');
+                    } else {
+                        alert('Post deletion failed');
+                    }
+                }
+            });
+        });
+
+        $(document).on('click', '.postLikeBtn', function () {
+            let button = $(this);
+            let postId = button.data('post-id');
+
+            $.ajax({
+                url: '/posts/' + postId + '/like',
+                type: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}'
+                },
+
+                success: function (response) {
+                    $('#postLikeCount-' + postId).text(response.like_count);
+
+                    if (response.liked) {
+                        button.removeClass('text-gray-600').addClass('text-blue-500');
+                        button.find('i').removeClass('fa-regular').addClass('fa-solid');
+                        button.find('span').text('Liked');
+                    } else {
+                        button.removeClass('text-blue-500').addClass('text-gray-600');
+                        button.find('i').removeClass('fa-solid').addClass('fa-regular');
+                        button.find('span').text('Like');
+                    }
+                },
+
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                    alert('Like failed');
+                }
+            });
+        });
+
+        $(document).on('click', '.openCommentsBtn', function () {
+            let postId = $(this).data('post-id');
+
+            $('#column3Default').addClass('hidden');
+            $('.commentsWindow').addClass('hidden');
+            $('#commentsWindow-' + postId).removeClass('hidden');
+
+            if (window.matchMedia('(max-width: 1023px)').matches) {
+                showMobileCol('mobileCol3');
+            }
+        });
+
+        $(document).on('click', '.backToColumn3', function () {
+            $('.commentsWindow').addClass('hidden');
+            $('#column3Default').removeClass('hidden');
+
+            if (window.matchMedia('(max-width: 1023px)').matches) {
+                showMobileCol('mobileCol2');
+            }
+        });
+
+        $(document).on('submit', '.commentForm', function (e) {
+            e.preventDefault();
+
+            let form = $(this);
+            let postId = form.data('post-id');
+            let commentText = form.find('textarea[name="comments"]').val();
+
+            form.find('.commentError')
+                .addClass('hidden')
+                .text('');
+
+            $.ajax({
+                url: '/posts/' + postId + '/comment',
+                type: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    comments: commentText
+                },
+
+                success: function (response) {
+                    $('#noComments-' + postId).remove();
+
+                    $('#commentsList-' + postId).prepend(response.comment_html);
+
+                    $('#postCommentCount-' + postId).text(response.comment_count);
+
+                    form.find('textarea[name="comments"]').val('');
+                },
+
+                error: function (xhr) {
+                    if (xhr.status === 422) {
+                        let errors = xhr.responseJSON.errors;
+                        let firstError = Object.values(errors)[0][0];
+
+                        form.find('.commentError')
+                            .removeClass('hidden')
+                            .text(firstError);
+                    } else {
+                        console.log(xhr.responseText);
+                        alert('Comment failed');
+                    }
+                }
+            });
+        });
+
+        $(document).on('click', '.commentLikeBtn', function () {
+            let button = $(this);
+            let commentId = button.data('comment-id');
+
+            $.ajax({
+                url: '/comments/' + commentId + '/like',
+                type: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}'
+                },
+
+                success: function (response) {
+                    $('#commentLikeCount-' + commentId).text(response.like_count);
+
+                    if (response.liked) {
+                        button.removeClass('text-gray-500').addClass('text-blue-500');
+                    } else {
+                        button.removeClass('text-blue-500').addClass('text-gray-500');
+                    }
+                },
+
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                    alert('Comment like failed');
+                }
+            });
+        });
+
+        $(document).on('click', '.shareBtn', function () {
+            let button = $(this);
+            let postId = button.data('post-id');
+            let fallbackLink = button.data('share-link');
+
+            $.ajax({
+                url: '/posts/' + postId + '/share',
+                type: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}'
+                },
+
+                success: function (response) {
+                    let linkToCopy = response.share_link || fallbackLink;
+
+                    if (navigator.clipboard && linkToCopy) {
+                        navigator.clipboard.writeText(linkToCopy);
+                    }
+
+                    $('#shareCount-' + postId).text(response.share_count);
+
+                    showToast(response.message || 'Link copied to clipboard!');
+                },
+
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                    alert('Share failed');
+                }
+            });
+        });
+
+        $(document).on('click', '.post-menu-btn', function (e) {
+            e.stopPropagation();
+
+            let currentMenu = $(this).siblings('.post-menu');
+
+            $('.post-menu').not(currentMenu).addClass('hidden');
+
+            currentMenu.toggleClass('hidden');
+        });
+
+        $(document).on('click', '.post-menu', function (e) {
+            e.stopPropagation();
+        });
+
+        $(document).on('click', function () {
+            $('.post-menu').addClass('hidden');
+        });
+
+        $(document).on('click', '.mobileNavBtn', function () {
+            showMobileCol($(this).data('target'));
+        });
+
+        $('.postViewCard').each(function () {
+            let postId = $(this).data('post-id');
+
+            $.ajax({
+                url: "{{ route('post.view.store') }}",
+                type: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    post_id: postId
+                },
+
+                success: function (response) {
+                    console.log('View stored:', response);
+                },
+
+                error: function (xhr) {
+                    console.log('View store error:', xhr.status);
+                    console.log(xhr.responseText);
+                }
+            });
+        });
+
+        renderYoutubeEmbeds('#postsList');
+    });
+</script>
 
 </body>

@@ -9,6 +9,8 @@ use App\Models\PostLikes;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\CommentsLikeController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\NavBarController;
 
 Route::post('/signup',[UsersController::class,'signup'])->name('newuser');
 Route::get('/signup', [UsersController::class, 'showSignupForm'])->name('signup.form');
@@ -28,17 +30,19 @@ Route::get('dashboard', [UsersController::class, 'showdashboard'])
     ->middleware('auth')
     ->name('dashboard');
 Route::put('update/post/{post_id}', [PostController::class, 'update'])->name('posts.update')->middleware('auth');
-Route::get('/search', [\App\Http\Controllers\NavBarController::class, 'showSearchResults'])->name('search.results');
-Route::post('/search', [\App\Http\Controllers\NavBarController::class, 'search'])->name('search');
-Route::post('/profile/{user}', [\App\Http\Controllers\ProfileController::class, 'showProfile'])->middleware('auth')->name('profile.show');
-Route::get('profile/view',function(){
-    return view('profile');
-})->name('profile.view');
+Route::get('/search', [NavBarController::class, 'showSearchResults'])->name('search.results');
+Route::post('/search', [NavBarController::class, 'search'])->name('search');
+Route::get('/profile', [ProfileController::class, 'showProfile'])
+    ->middleware('auth')
+    ->name('profile.show');
+
 Route::post('/posts/store', [PostController::class, 'store'])
     ->name('posts.store')
     ->middleware('auth');
 
-
+Route::get('/settings', [NavBarController::class, 'showSettings'])->name('settings.show')->middleware('auth');
+Route::get('/explore', [NavBarController::class, 'Explore'])->name('explore.show')->middleware('auth');
+Route::get('/reels', [NavBarController::class, 'reels'])->name('reels.show')->middleware('auth');
 
 Route::post('/posts/{post_id}/like',[PostLikesController::class,'GetLikes'])->name('posts.like');
 

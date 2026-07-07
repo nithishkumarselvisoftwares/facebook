@@ -7,60 +7,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 class AuthController extends Controller
 {
-     // public function login(Request $request)
-    // {
-//         $request->validate([
-//             'email' => 'required|email',
-//             'password' => 'required',
-//         ]);
-//         if (!auth()->attempt($request->only('email', 'password'))) {
-//             return response()->json([
-//             'message' => 'Invalid credentials provided',
-            
-//             ], 401);
-//         }
-//         $token = auth()->user()->createToken('auth_token')->plainTextToken;
-
-//         return response()->json([
-//             'status' => true,
-//             'message' => 'Login successful',
-//             'errors' => null,
-//             'data' => [
-//             ],
-//         ],200);
-//     }
-//     public function register(Request $request){
-//         $validator= validator($request->all(),[
-//             'name'=>'required',
-//             'email'=>'required|email',
-//             'password'=>'required',
-//             'confirm_password'=>'required|same:password'
-//         ]);
-//         if($validator->fails()){
-//             return response()->json([
-//             'status'=>false,
-//             'message'=>'Validation Error',
-//             'errors' => [
-//                 'error' => $validator->errors()->all()
-//             ],
-//             'data' => [],],404);
-//         }
-//         $data=$request->all();
-//         $data['password']=Hash::make($data['password']);
-//         $user=User::create($data);
-//         $Response['token']=$user->createToken('MyApp')->plainTextToken;
-//         $Response['name']=$user->name;
-//         return response()->
-//         json([
-//             'name'=>$Response['name'],
-//             'status'=>True,
-//             'message'=>'User Registered Successfully',
-//             'errors' => null,
-//             'data' => [
-//             'token'=>$Response['token']
-//             ],],200);
-        
-// }
     public function register(Request $request)
 {
     $validator = Validator::make($request->all(), [

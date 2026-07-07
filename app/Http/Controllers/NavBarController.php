@@ -10,7 +10,7 @@ class NavBarController extends Controller
 {
     public function search(Request $request)
     {
-        $searchTerm = trim($request->input('search'));
+        $searchTerm = trim($request->input('search', ''));
 
         if ($searchTerm === '') {
             return response()->json([
@@ -23,12 +23,14 @@ class NavBarController extends Controller
             ->get();
 
         $posts = Post::with(['user', 'images', 'comments'])
+            ->withCount(['likes', 'comments'])
             ->where(function ($query) use ($searchTerm) {
                 $query->where('captions', 'like', '%' . $searchTerm . '%')
                     ->orWhereHas('comments', function ($commentQuery) use ($searchTerm) {
                         $commentQuery->where('comments', 'like', '%' . $searchTerm . '%');
                     });
             })
+            ->latest()
             ->get();
 
         return response()->json([
@@ -39,7 +41,7 @@ class NavBarController extends Controller
 
     public function showSearchResults(Request $request)
     {
-        $searchTerm = trim($request->input('search'));
+        $searchTerm = trim($request->input('search', ''));
 
         if ($searchTerm === '') {
             return view('searchresults', [
@@ -53,12 +55,14 @@ class NavBarController extends Controller
             ->get();
 
         $posts = Post::with(['user', 'images', 'comments'])
+            ->withCount(['likes', 'comments'])
             ->where(function ($query) use ($searchTerm) {
                 $query->where('captions', 'like', '%' . $searchTerm . '%')
                     ->orWhereHas('comments', function ($commentQuery) use ($searchTerm) {
                         $commentQuery->where('comments', 'like', '%' . $searchTerm . '%');
                     });
             })
+            ->latest()
             ->get();
 
         return view('searchresults', [
@@ -66,5 +70,16 @@ class NavBarController extends Controller
             'posts' => $posts,
             'searchTerm' => $searchTerm,
         ]);
+    }
+    public function showSettings()
+    {
+        return view('settings');
+    }
+     public function Explore()
+    {
+        return view('explore');
+    }public function reels()
+    {
+        return view('reels');
     }
 }
