@@ -174,9 +174,7 @@
                         @if ($post->images->count() > 0)
                             @foreach ($post->images as $image)
                                 <div class="postImageBox w-full h-[500px] overflow-hidden bg-gray-200">
-                                    <img id="postImage-{{ $post->id }}"
-                                        src="{{ asset('storage/' . $image->file_path) }}"
-                                        alt="Post Image"
+                                    <img src="{{ $image->file_path }}" alt="Post Image"
                                         class="w-full h-full object-cover">
                                 </div>
                             @endforeach

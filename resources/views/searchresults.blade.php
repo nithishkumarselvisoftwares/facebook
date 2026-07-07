@@ -31,8 +31,7 @@
                     @foreach($users as $user)
                         <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100">
 
-                            <img src="{{ asset('images/logo.png') }}"
-                                class="w-12 h-12 rounded-full object-cover border">
+                            <img src="{{ asset('images/logo.png') }}" class="w-12 h-12 rounded-full object-cover border">
 
                             <div>
                                 <h3 class="font-bold text-gray-900">
@@ -64,8 +63,7 @@
 
                             <div class="flex items-center gap-3 p-4">
 
-                                <img src="{{ asset('images/logo.png') }}"
-                                    class="w-12 h-12 rounded-full object-cover border">
+                                <img src="{{ asset('images/logo.png') }}" class="w-12 h-12 rounded-full object-cover border">
 
                                 <div>
                                     <h3 class="font-bold text-gray-900">
@@ -90,8 +88,7 @@
                             @if($post->images && $post->images->count() > 0)
                                 @foreach($post->images as $image)
                                     <div class="w-full h-[400px] bg-gray-200 overflow-hidden">
-                                        <img src="{{ asset('storage/' . $image->file_path) }}"
-                                            class="w-full h-full object-cover">
+                                        <img src="{{ $image->file_path }}" alt="Post Image">
                                     </div>
                                 @endforeach
                             @endif

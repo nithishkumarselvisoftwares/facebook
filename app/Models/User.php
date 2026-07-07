@@ -34,4 +34,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    protected $appends = ['profile_image_url'];
+
+    public function getProfileImageUrlAttribute()
+    {
+        return asset('images/logo.png');
+    }
 }

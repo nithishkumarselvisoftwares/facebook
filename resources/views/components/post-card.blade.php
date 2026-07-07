@@ -1,5 +1,4 @@
-<div id="postCard-{{ $post->id }}"
-    data-post-id="{{ $post->id }}"
+<div id="postCard-{{ $post->id }}" data-post-id="{{ $post->id }}"
     class="postViewCard bg-white rounded-2xl shadow-md border border-gray-200 w-full overflow-hidden">
 
 
@@ -31,8 +30,7 @@
     @if ($post->images->count() > 0)
         @foreach ($post->images as $image)
             <div>
-                <img src="{{ asset('storage/' . $image->file_path) }}" alt="Post Image"
-                    class="w-full max-h-[500px] object-cover">
+                <img src="{{ $image->file_path }}" alt="Post Image" class="w-full max-h-[500px] object-cover">
             </div>
         @endforeach
     @endif
@@ -62,9 +60,8 @@
     </div>
     <div class="grid grid-cols-3 text-gray-600 font-bold">
 
-    
-        <button type="button"
-            data-post-id="{{ $post->id }}"
+
+        <button type="button" data-post-id="{{ $post->id }}"
             class="postLikeBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full {{ $post->liked_by_me ? 'text-blue-500' : 'text-gray-600' }}">
 
             <i class="{{ $post->liked_by_me ? 'fa-solid' : 'fa-regular' }} fa-thumbs-up"></i>
@@ -74,16 +71,14 @@
             </span>
         </button>
 
-        <button type="button"
-            data-post-id="{{ $post->id }}"
+        <button type="button" data-post-id="{{ $post->id }}"
             class="openCommentsBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full">
             <i class="fa-regular fa-comment"></i>
             Comment
         </button>
 
         <!-- Share Button -->
-        <button type="button"
-            data-post-id="{{ $post->id }}"
+        <button type="button" data-post-id="{{ $post->id }}"
             class="shareBtn flex items-center justify-center gap-2 py-3 hover:bg-gray-100 w-full">
             <i class="fa-solid fa-share"></i>
             Share
@@ -100,11 +95,9 @@
         <div class="flex gap-2">
 
             <input type="text" id="shareInput-{{ $post->id }}"
-                class="flex-1 border rounded-xl px-3 py-2 text-sm outline-none"
-                readonly>
+                class="flex-1 border rounded-xl px-3 py-2 text-sm outline-none" readonly>
 
-            <button type="button"
-                class="copyShareBtn bg-blue-500 text-white px-4 py-2 rounded-xl font-bold"
+            <button type="button" class="copyShareBtn bg-blue-500 text-white px-4 py-2 rounded-xl font-bold"
                 data-post-id="{{ $post->id }}">
                 Copy
             </button>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Post</title>
@@ -48,8 +49,7 @@
             <!-- Images -->
             @if ($post->images->count() > 0)
                 @foreach ($post->images as $image)
-                    <img src="{{ asset('storage/' . $image->file_path) }}" alt="Post Image"
-                        class="w-full max-h-[500px] object-cover">
+                    <img src="{{ $image->file_path }}" alt="Post Image" class="w-full max-h-[500px] object-cover">
                 @endforeach
             @endif
 
@@ -122,4 +122,5 @@
     </div>
 
 </body>
+
 </html>
